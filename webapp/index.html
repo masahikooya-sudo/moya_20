@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>Knowledge / How to</title>
+<meta name="claude:search" content="購買・ソーシング業務の相談に答えるKnowledge / How toのサンプルWebアプリ。5つのエージェント（購買業務相談、品目別知識、ソーシング手法、価格交渉、社内ナレッジ検索）に質問し、出典つきの回答と参照資料を見る。文書台帳と設計書・プロンプトも読める。濃紺の画面に振り分けの流れを表示。procurement knowledge assistant demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#fff,#071a2e);--ink:light-dark(#0a2540,#e9f3fb);--soft:light-dark(#4a6076,#a9bfd2);--rule:light-dark(#cfdbe6,#24425f);--tint:light-dark(#e4f4ff,#0f2f4e);--on:light-dark(#0a2540,#8fd3ff);--onink:light-dark(#fff,#0a2540);--mark:light-dark(#c2185b,#ff8fb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hanken Grotesk","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;line-break:strict}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,h4,h5,p{margin:0}small{font-size:13px}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select,input{min-height:44px}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.sea{background:var(--sea);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;justify-content:space-between;padding-block:20px 8px}
+h1{font-weight:300;font-size:clamp(32px,4.4vw,48px);line-height:1.05}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--pink)}
+
+#flow{display:grid;grid-template-columns:1.1fr 1.7fr 1.1fr .9fr;gap:36px;padding-block:18px 34px;align-items:center}
+#flow>*{position:relative}#flow>*+*::before{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:24px;border-top:2px solid var(--sky)}
+#flow small,#flow span{display:block;color:var(--sky);font-size:13px;line-height:1.5}#flow b{font-weight:500;line-height:1.45}
+.ask b{display:block;font-size:clamp(18px,1.9vw,23px);font-weight:400!important}
+.desk,.src{list-style:none;margin:0;padding:0}
+.desk{display:grid;gap:6px}
+.desk li{display:grid;grid-template-columns:48px 1fr;padding:7px 14px;border:1px solid #2c4f73;border-radius:6px;color:#b9cbdb}
+.desk li span{grid-column:2}.desk li small{grid-row:1}
+.desk li.on{background:var(--pink);border-color:var(--pink);color:#0a2540}#flow .desk li.on small,#flow .desk li.on span{color:#0a2540}#flow .desk li.on b{font-weight:700}
+.find{border:1px solid #2c4f73;border-radius:6px;padding:18px 16px}.find.on{background:var(--sky);color:var(--sea)}#flow .find.on small,#flow .find.on span{color:var(--sea)}.find b{display:block}
+.src li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #2c4f73;color:#8ea6bc}.src li.on{color:#fff}
+
+.main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:44px;padding-block:28px 64px}
+#samples h3{font-size:14px;font-weight:700;margin:20px 0 4px}#samples section:first-child h3{margin-top:10px}
+#samples button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px;font-size:14px;line-height:1.5}
+#samples button:hover{background:var(--tint)}#samples button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#samples small{display:block;color:var(--soft)}#samples [aria-pressed=true] small{color:inherit}
+.side h2,.pane h2{font-weight:400;font-size:22px;line-height:1.3}
+
+form{background:var(--tint);border-radius:8px;padding:16px;display:grid;gap:12px}
+.opts{display:flex;flex-wrap:wrap;gap:12px}.opts label,.opts fieldset{display:grid;gap:4px;flex:1 1 190px;border:0;margin:0;padding:0;font-size:14px}
+legend{padding:0;margin-bottom:4px}
+select,textarea,input{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
+textarea{display:block;resize:vertical;min-height:76px}
+#roles{display:flex}#roles button{flex:1;border:1px solid var(--rule);background:var(--bg);font-size:14px;padding:0 6px;white-space:nowrap}
+#roles button:first-child{border-radius:6px 0 0 6px}#roles button:last-child{border-radius:0 6px 6px 0;border-left:0}
+#roles [aria-pressed=true]{background:var(--on);color:var(--onink)}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.go p{flex:1 1 240px;font-size:13px;color:var(--soft);line-height:1.5}
+#send{background:var(--pink);color:#0a2540;border:0;border-radius:6px;font-weight:700;padding:0 26px}
+.plain,.acts button{border:1px solid var(--rule);background:none;border-radius:6px;padding:6px 14px;font-size:14px}.plain:hover,.acts button:hover{background:var(--tint)}
+
+.turn{padding-top:34px}.turn+.turn{margin-top:40px;border-top:1px solid var(--rule)}
+.turn header h2{font-weight:400;font-size:clamp(22px,2.6vw,30px);line-height:1.35}.turn header p{color:var(--soft);font-size:14px;margin-top:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:36px;margin-top:10px}
+.ans h3,#dbody h3{font-size:18px;font-weight:700;margin:26px 0 8px;line-height:1.4}.ans h4{font-size:16px;margin:18px 0 6px}
+.ans p,.ans li,#dbody p,#dbody li{max-width:46em}.ans ul,.ans ol,#dbody ul,#dbody ol{padding-left:1.4em;margin:6px 0}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6;margin:8px 0}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+.ans td{min-width:5.6em}
+blockquote{margin:10px 0;padding:14px 16px;background:var(--tint);border-radius:6px}cite{font-style:normal;font-size:14px;color:var(--soft)}
+aside{font-size:14px;padding-top:26px}aside h3{font-size:14px;margin-bottom:4px}
+aside details{border-bottom:1px solid var(--rule)}summary{cursor:pointer;padding:10px 0;font-weight:700;line-height:1.5;list-style:none}summary::-webkit-details-marker{display:none}
+summary small{display:block;color:var(--mark);font-weight:400}summary span{display:block;font-weight:400}summary::after{content:"本文を見る";font-weight:400;font-size:13px;color:var(--soft);text-decoration:underline}[open]>summary::after{content:"閉じる"}
+aside details p{padding-bottom:10px}.meta{color:var(--soft);font-size:13px}aside>.meta{margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}.err{color:var(--mark);margin-top:14px}.wait{padding-top:26px}.none{padding:40px 0;color:var(--soft)}
+
+.pane{padding-block:32px 64px}.pane>p{color:var(--soft);max-width:46em;margin:6px 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.bar label{flex:1 1 220px;max-width:340px;font-size:14px}
+.off{color:var(--soft)}.lt td:nth-child(3){min-width:300px}
+#dtabs{display:flex;gap:22px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:18px}#dtabs a{flex:none;color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent;font-size:15px}#dtabs a[aria-current]{border-color:var(--pink);font-weight:700}
+#dbody{max-width:960px}#dbody h2{margin-top:22px;font-size:26px}
+pre{background:var(--tint);padding:18px;border-radius:6px;font:14px/1.75 "Noto Sans JP",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow-y:auto}
+
+@media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}aside{padding-top:0}}
+@media(max-width:860px){
+ .main{grid-template-columns:minmax(0,1fr);gap:24px}.work{order:-1}
+ #flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 30px}.ask{grid-column:1/-1}.desk{grid-row:2/4}
+ #flow>*+*::before{display:none}#flow .desk li:not(.on) span{display:none}
+ #samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 24px}
+}
+@media(max-width:600px){
+ #flow{grid-template-columns:minmax(0,1fr)}.desk{grid-row:auto;grid-template-columns:1fr 1fr}.desk li{display:block;padding:7px 10px;font-size:14px}.find{padding:12px 14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;min-width:0!important}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.6em;color:var(--soft);font-size:13px}.stack td:empty{display:none}.stack td[colspan]{padding-left:0}
+}
+</style></head><body>
+<div class="sea"><div class="in">
+ <div class="top"><h1>Knowledge / How to</h1><nav aria-label="画面"><a href="#consult">相談する</a><a href="#ledger">文書台帳</a><a href="#design">設計書</a></nav></div>
+</div></div>
+<main>
+<div id="v-consult">
+ <div class="sea"><section class="in" id="flow" aria-label="回答までの流れ"></section></div>
+ <div class="in main">
+  <section class="side"><h2>サンプル質問</h2><div id="samples"></div></section>
+  <section class="work">
+   <form id="form">
+    <div class="opts">
+     <fieldset><legend>あなたの立場</legend><div id="roles"><button type="button" data-role="buyer">調達担当者</button><button type="button" data-role="user">利用部門</button></div></fieldset>
+     <label for="agent">相談先<select id="agent"></select></label>
+     <label for="case">紐づける案件<select id="case"></select></label>
+    </div>
+    <textarea id="q" aria-label="質問" rows="2" placeholder="例：保守を5年に延ばす場合、何を確認すればいい？"></textarea>
+    <div class="go"><button id="send">質問する</button><button type="button" class="plain" id="clear">新しい相談</button><p id="ainote"></p></div>
+   </form>
+   <div id="thread"></div>
+  </section>
+ </div>
+</div>
+<section id="v-ledger" class="in pane" hidden>
+ <h2>文書台帳</h2><p>No.58が検索する資料です。すべて架空のサンプルです。廃止した資料と別の顧客企業の資料は、検索の段階で除外されます。</p>
+ <div class="bar"><label for="lq">資料を絞り込む<input id="lq" type="search" placeholder="例：合見積"></label><label for="ll">区分<select id="ll"><option value="">すべて</option><option>社内規程</option><option>実績データ</option><option>P&amp;Dノウハウ</option></select></label><span id="lcount" role="status"></span></div>
+ <div class="scroll"><table class="stack lt"><thead><tr><th>文書名</th><th>該当箇所</th><th>本文</th><th>区分</th><th>所管・改定日</th><th>閲覧範囲</th><th>状態</th></tr></thead><tbody id="lrows"></tbody></table></div>
+</section>
+<section id="v-design" class="in pane" hidden>
+ <h2>設計書</h2><p>5つの設計書を1つにまとめたものです。AIの回答には、各章の「6. プロンプト」をそのまま使っています。</p>
+ <div class="bar"><button class="plain" id="cprompt">このエージェントのプロンプトをコピー</button><button class="plain" id="call">5つまとめて全文をコピー</button></div>
+ <div id="dtabs"></div><div id="dbody"></div>
+</section>
+</main>
+<script src="agents-doc.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>
